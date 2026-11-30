@@ -112,13 +112,15 @@ python src/m1_yolo/run_yolo.py --device 0
 
 YOLO dùng `yolov8s.pt`, `imgsz=640`, `conf=0.25`, `iou=0.7`, `batch=1` và seed 16. Chương trình kiểm SHA‑256 từng ảnh trước khi chạy và xuất [danh sách proposed](outputs/m1_yolo/proposed.csv). Để demo trong một bước sau khi tải đúng bộ ảnh, chạy `python src/m1_yolo/run_yolo.py --reuse-detections`. Lệnh dựng lại thứ hạng và lưới ảnh từ detections đã lưu, sau khi kiểm dấu vân tay kho ảnh và cấu hình. [Bàn giao YOLO](src/m1_yolo/HANDOFF.md)
 
-Trong môi trường CLIP, cài `torch`, `torchvision`, `open-clip-torch`, `Pillow` và `matplotlib`. TV2 bàn giao model `ViT-B-32`, checkpoint `openai` và 175 điểm ảnh. Lệnh dưới đây dùng prompt mặc định của script. Bản bàn giao chưa ghi phiên bản thư viện hay prompt thực tế của lần xuất CSV.
+TV2 bàn giao model `ViT-B-32`, checkpoint `openai` và 175 điểm ảnh. Lần chạy đối chiếu dùng macOS arm64, CPU và Python `3.12.10`. Cấu hình khớp bảng bàn giao dùng `ViT-B-32` với GELU thường, tệp trọng số OpenAI ở máy cục bộ và prompt `a photo of a person outside and near a car`.
 
 ```powershell
-python src/m2_clip/run_clip.py --images-dir data/images --manifest outputs/m1_yolo/manifest_raw.csv --model ViT-B-32 --pretrained openai --k 20
+python -m pip install torch==2.15.0 torchvision==0.29.2 open-clip-torch==4.2.2 Pillow==13.0.0 matplotlib==3.11.2
+curl.exe -fL https://huggingface.co/timm/vit_base_patch32_clip_224.openai/resolve/main/open_clip_model.safetensors -o vit_b32_openai.safetensors
+python src/m2_clip/run_clip.py --images-dir data/images --manifest outputs/m1_yolo/manifest_raw.csv --model ViT-B-32 --pretrained vit_b32_openai.safetensors --batch-size 8 --prompt "a photo of a person outside and near a car" --k 20 --out-dir outputs/m2_clip/recheck --grid-out outputs/m2_clip/recheck/grid.jpg
 ```
 
-Sau khi chạy, đối chiếu 175 ID trong [điểm CLIP](outputs/m2_clip/scores_clip.csv) và thứ hạng trong [danh sách baseline](outputs/m2_clip/baseline.csv). Script xuất lưới ảnh để TV3 chấm nội bộ.
+Trên macOS dùng `curl` thay cho `curl.exe`. SHA‑256 của trọng số kiểm tra là `e6d1bd7789aa45192b3bf90570a789b478bae1b74ebcce7eddd908e83a2b7c31`. Bản chạy đối chiếu khớp 175/175 cặp hạng/ID so với [điểm CLIP bàn giao](outputs/m2_clip/scores_clip.csv), gồm toàn bộ [Top‑20 baseline](outputs/m2_clip/baseline.csv). Chênh lệch tuyệt đối lớn nhất ở điểm cosine làm tròn sáu chữ số là `0.000001`. Các phiên bản trên thuộc lần chạy đối chiếu. Bàn giao TV2 không ghi phiên bản môi trường ban đầu.
 
 ### Đối chứng và kết quả
 
