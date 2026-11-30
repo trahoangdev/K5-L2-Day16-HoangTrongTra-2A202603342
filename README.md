@@ -92,20 +92,60 @@ Nhóm tìm ảnh đường phố có ít nhất một người ở bên ngoài k
 
 ### Dữ liệu và quyền sử dụng
 
-[Nêu lý do chọn dữ liệu, cách chia tập, số mẫu hoặc số cảnh và những giới hạn. Ghi quyền của dữ liệu, nhãn và mô hình nếu dùng. Nếu tự thu dữ liệu, mô tả cách xin đồng ý, bảo vệ người tham gia và giới hạn quyền xem. Ghi rõ nguồn nếu dùng dữ liệu diễn cảnh hoặc mô phỏng.]
+Kho truy hồi gồm 175 ảnh từ COCO 2017 validation, lấy theo seed 16 trong các ảnh có nhãn `car`, `bus` hoặc `truck` và metadata giấy phép ảnh phù hợp. Danh sách ID và SHA‑256 được cố định trong [đặc tả kho](outputs/m1_yolo/pool_spec.json) và [manifest bàn giao của TV1](outputs/m1_yolo/manifest_raw.csv). Cả hai phương pháp xếp hạng cùng kho. Bài này không huấn luyện thêm hay chia tập train/dev/test. Nhãn phương tiện COCO chỉ dùng để tạo kho. Kho vì thế có nhiều ảnh phương tiện và có thể chứa cảnh ngoài đường phố. Số nhóm cảnh độc lập chưa xác định vì 175 ID ảnh không xác lập 175 cảnh khác nhau.
+
+Theo metadata COCO trong manifest bàn giao, có 124 ảnh CC BY 2.0 và 51 ảnh CC BY‑SA 2.0. Annotation COCO có giấy phép CC BY 4.0. Manifest bàn giao ghi phạm vi sử dụng nội bộ cho lab và `share_allowed=review` cho cả 175 ảnh. Việc kiểm tra ghi công, chia sẻ và nhóm cảnh thuộc [manifest chính của TV3](data_manifest.csv). Các ảnh lưới dùng để chấm nội bộ. [Điều khoản COCO](https://cocodataset.org/#termsofuse)
+
+YOLOv8s dùng trọng số Ultralytics theo AGPL‑3.0 như ghi trong [cấu hình đã chạy](outputs/m1_yolo/protocol_snapshot.json). Đối chứng dùng checkpoint `openai` của CLIP ViT‑B/32 qua OpenCLIP. Giấy phép mã và trọng số công bố của OpenAI CLIP là MIT. [Giấy phép OpenAI CLIP](https://github.com/openai/CLIP/blob/main/LICENSE)
 
 ### Cài đặt và chạy lại
 
-[Ghi phiên bản thư viện, lệnh hoặc thứ tự ô notebook, cấu hình và một bước có thể chạy lại khi demo.]
+Chạy từ thư mục gốc repo. Dùng Python 3.12 và tạo môi trường riêng cho YOLO và CLIP. Bản chạy YOLO ghi Python 3.12.14, PyTorch `2.9.1+cu128`, torchvision `0.24.1+cu128`, CUDA 12.8, Ultralytics `8.4.215` và GPU NVIDIA GeForce RTX 3050 Laptop. Gói đầy đủ nằm trong [requirements-lock.txt](src/m1_yolo/requirements-lock.txt). [Log kiểm tra GPU](outputs/m1_yolo/gpu_check.json)
+
+```powershell
+uv venv --python 3.12 src/m1_yolo/.venv
+uv pip install --python src/m1_yolo/.venv/Scripts/python.exe -r src/m1_yolo/requirements-lock.txt
+& ./src/m1_yolo/.venv/Scripts/Activate.ps1
+python src/m1_yolo/prepare_data.py --count 175 --seed 16
+python src/m1_yolo/run_yolo.py --device 0
+```
+
+YOLO dùng `yolov8s.pt`, `imgsz=640`, `conf=0.25`, `iou=0.7`, `batch=1` và seed 16. Chương trình kiểm SHA‑256 từng ảnh trước khi chạy và xuất [danh sách proposed](outputs/m1_yolo/proposed.csv). Để demo trong một bước sau khi tải đúng bộ ảnh, chạy `python src/m1_yolo/run_yolo.py --reuse-detections`. Lệnh dựng lại thứ hạng và lưới ảnh từ detections đã lưu, sau khi kiểm dấu vân tay kho ảnh và cấu hình. [Bàn giao YOLO](src/m1_yolo/HANDOFF.md)
+
+Trong môi trường CLIP, cài `torch`, `torchvision`, `open-clip-torch`, `Pillow` và `matplotlib`. TV2 bàn giao model `ViT-B-32`, checkpoint `openai` và 175 điểm ảnh. Lệnh dưới đây dùng prompt mặc định của script. Bản bàn giao chưa ghi phiên bản thư viện hay prompt thực tế của lần xuất CSV.
+
+```powershell
+python src/m2_clip/run_clip.py --images-dir data/images --manifest outputs/m1_yolo/manifest_raw.csv --model ViT-B-32 --pretrained openai --k 20
+```
+
+Sau khi chạy, đối chiếu 175 ID trong [điểm CLIP](outputs/m2_clip/scores_clip.csv) và thứ hạng trong [danh sách baseline](outputs/m2_clip/baseline.csv). Script xuất lưới ảnh để TV3 chấm nội bộ.
 
 ### Đối chứng và kết quả
 
-[Nêu đối chứng, điều kiện so sánh, bảng kết quả, đơn vị đếm và đường dẫn tới bằng chứng. Ghi tử số và mẫu số với các tỷ lệ.]
+Hai phương pháp đã xếp hạng cùng kho 175 ảnh với `K=20`. Đơn vị đếm là ảnh. [Bảng xác minh](evidence/selected.csv) hiện ghi đủ 20 nhãn đối chứng. Bảng chấm nhóm và CSV đều có hai ảnh đúng ở hạng 2 và 9.
+
+| Phương pháp | Ảnh được xếp hạng Top‑20 | Đã xác minh trong CSV | Precision@20 |
+| --- | ---: | ---: | --- |
+| CLIP ViT‑B/32 toàn ảnh | 20 | 20 | 2/20 (10%) |
+| YOLOv8s + ba luật hình học | 20 | 0 | Chờ nhãn xác minh |
+
+Hai danh sách có 5 `sample_id` trùng. Theo nhãn đã ghi cho baseline, có thể dùng lại 2 nhãn đúng và 3 nhãn sai ở các ID đó. Còn 15 ảnh riêng của YOLO cần xác minh để tính precision@20. YOLO có 20/20 ứng viên Top‑20 qua đủ ba luật của chương trình. Số đó là kết quả bộ lọc hình học. Chưa có kết luận về giả thuyết so sánh hai phương pháp. Số nhóm cảnh độc lập cũng đang chờ QA xác nhận. [Tóm tắt chạy YOLO](outputs/m1_yolo/run_summary.json)
 
 ### Phân tích lỗi và bước tiếp theo
 
-[Mô tả ít nhất một ca sai hoặc một giới hạn của phương pháp. Nêu cách xử lý hoặc cách kiểm chứng tiếp.]
+- **CLIP, hạng 1** (`coco-val2017-000000097679`). Người chấm ghi có ô tô đỗ trong bãi và không thấy người, nên ảnh bị loại theo điều kiện hiện diện đồng thời người và xe. TV3 ghi ca này dưới tên `error_04.jpg`.
+- **CLIP, hạng 8** (`coco-val2017-000000102805`). Người ở tiền cảnh còn ô tô ở xa. Ảnh có đồng xuất hiện hai đối tượng nhưng không cho thấy người đứng sát xe theo rubric. TV3 ghi ca này dưới tên `error_03.jpg`.
+- **YOLO, hạng 4** (`coco-val2017-000000398742`). TV1 đánh dấu để QA xem lại vì người ở tiền cảnh còn xe nhỏ ở hậu cảnh. Đây là một trường hợp hình chiếu 2D có thể làm khoảng hở ngang và chênh lệch đáy khung có vẻ nhỏ. [Ghi chú QA của YOLO](outputs/m1_yolo/qa_notes.json)
+
+Bước kiểm chứng tiếp theo là mở ảnh gốc của các ca khác lớp chiều sâu, chấm theo cùng rubric và chốt một nhãn cho mỗi `sample_id` trùng. Nếu thử sửa luật hình học, đánh giá thay đổi trên một kho phát triển riêng.
 
 ### Demo và đóng góp
 
-[Ghi mỗi thành viên làm gì, bước đã demo và lời giải thích một ca sai. Nếu có thử thách bổ sung, dẫn tới phần minh chứng.]
+| Thành viên | Đóng góp có minh chứng |
+| --- | --- |
+| Hoàng Trọng Trà (TV1) | Chuẩn bị kho ảnh, chạy YOLO trên CUDA và xuất Top‑20 bằng ba luật hình học. |
+| Dương Quốc Anh (TV2) | Chạy CLIP toàn ảnh, xuất điểm toàn kho và Top‑20. Bàn giao thêm [danh sách Hybrid Crop+CLIP](outputs/m2_clip/hybrid.csv) cho thử nghiệm mở rộng. |
+| Hoàng Quốc Chung (TV3) | Chốt rubric xác minh và ghi nhãn đối chứng trong `evidence/selected.csv`. |
+| Phùng Danh Khoa (TV4) | Ghi protocol, cơ sở nghiên cứu, dữ liệu, cấu hình chạy lại, kết quả có xác minh và phân tích lỗi trong báo cáo. |
+
+TV1 đã lưu log chạy GPU. Khi chuẩn bị báo cáo, nhóm chạy lại `python src/m1_yolo/run_yolo.py --reuse-detections` trên 175 ảnh khớp SHA‑256, tạo được lưới ảnh cục bộ và đối chiếu khớp cả 20 cặp hạng/ID với danh sách đã bàn giao. Demo mở `outputs/m1_yolo/proposed.csv` và giải thích vì sao ảnh có người và xe ở hai lớp chiều sâu vẫn có thể qua luật hình học. [Biên bản kiểm tra đầu ra TV1](outputs/m1_yolo/validation_report.json)
