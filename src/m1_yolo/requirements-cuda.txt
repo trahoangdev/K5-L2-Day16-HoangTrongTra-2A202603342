@@ -1,0 +1,6 @@
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.9.1+cu128
+torchvision==0.24.1+cu128
+ultralytics==8.4.215
+requests>=2.32,<3
+tzdata>=2025.1

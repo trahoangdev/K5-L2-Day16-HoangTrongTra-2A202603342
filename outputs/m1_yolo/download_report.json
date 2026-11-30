@@ -1,0 +1,8 @@
+{
+  "requested": 175,
+  "downloaded": 175,
+  "errors": [],
+  "pool_spec_sha256": "1ba14a80e93e5a2dc0924f9b778287edb557410588d2f9d2bf450082abeab8d1",
+  "manifest_sha256": "e890c7cbd42e9ea368cfa4d30449f60bf06702f88865ec1dc0e247d97be3d4df",
+  "qa_status": "TV1 checked license metadata for local educational use; TV3 final manifest and attribution/sharing audit pending"
+}

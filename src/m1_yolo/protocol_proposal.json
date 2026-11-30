@@ -1,0 +1,38 @@
+{
+  "status": "proposal_pending_group_review",
+  "scenario": "A person is visible outside and near a car in a single image.",
+  "evaluation_unit": "image",
+  "k": 20,
+  "seed": 16,
+  "model": "yolov8s.pt",
+  "model_license": "AGPL-3.0; https://github.com/ultralytics/ultralytics/blob/main/LICENSE",
+  "inference": {
+    "imgsz": 640,
+    "conf": 0.25,
+    "iou": 0.7,
+    "max_det": 300,
+    "classes": [0, 2],
+    "half": false,
+    "batch": 1
+  },
+  "geometry": {
+    "max_person_car_overlap": 0.35,
+    "max_horizontal_gap_car_width": 0.25,
+    "max_foot_delta_pair_height": 0.35
+  },
+  "rules": {
+    "outside_proxy": "Person center is outside car box AND intersection area/person box area <= 0.35.",
+    "near_proxy": "Horizontal gap between boxes / car box width <= 0.25.",
+    "ground_proxy": "Absolute difference of box bottoms / max(person height, car height) <= 0.35."
+  },
+  "ranking": "For every image, choose the pair with most rules passed, then largest quality score, then confidence. Rank images by rules passed then quality then sample_id. Include zero-pair images at the end if needed for K; report all fallback rows explicitly.",
+  "quality": "0.4 * (1 - min(horizontal_gap_ratio,1)) + 0.4 * (1 - min(foot_delta_ratio,1)) + 0.2 * sqrt(person_conf * car_conf)",
+  "verification_rule_proposal": "Inspect the original full-resolution image. True only when a real person is visibly outside the car cabin and near the side/front/rear of a real car in the same apparent scene/depth. Mere co-occurrence, a person visible only inside the cabin, a poster/reflection/toy, or insufficient evidence is false. Do not infer standing, motion, parking or duration from a single frame. Human judgement is independent of the YOLO boxes and rule score; resolve disagreements once per sample_id.",
+  "limitations": [
+    "These 2D box rules approximate proximity and exterior position; they cannot prove physical distance, standing or cabin membership.",
+    "Do not derive ground truth from these same geometry thresholds.",
+    "COCO car/bus/truck metadata constructs a vehicle-enriched pool; this is not an unrestricted street-video search and some images may not be street photos.",
+    "Distinct COCO IDs do not establish independent scenes; group_id remains unknown pending QA.",
+    "Freeze any changes before inspecting verified target labels. Hybrid must remain a separately reported optional method; do not choose it post hoc because it scores better on this evaluation pool."
+  ]
+}
