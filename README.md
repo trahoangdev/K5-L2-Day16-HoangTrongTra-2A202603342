@@ -96,7 +96,7 @@ Kho truy hồi gồm 175 ảnh từ COCO 2017 validation, lấy theo seed 16 tro
 
 Manifest QA có đủ 175 dòng `pool`, đánh dấu `rights_status=allowed` cho mục đích lab. ID và SHA‑256 khớp manifest bàn giao của TV1. Cả 175 dòng có mã cảnh `unknown`, vì vậy chưa xác định được số cảnh độc lập. [Manifest QA](data_manifest.csv)
 
-Metadata COCO theo từng ảnh ghi 124 ảnh CC BY 2.0 và 51 ảnh CC BY‑SA 2.0. Manifest QA hiện ghi `CC-BY-4.0` và `share_allowed=yes` cho cả 175 ảnh. CC BY 4.0 là giấy phép của annotation COCO. Khi chia sẻ ảnh minh chứng, cần đối chiếu giấy phép và thông tin ghi công của từng ảnh theo metadata nguồn. [Điều khoản COCO](https://github.com/cocodataset/cocodataset.github.io/blob/master/dataset/termsofuse.htm) · [Metadata từng ảnh](outputs/m1_yolo/manifest_raw.csv)
+Giấy phép trong manifest QA được đối chiếu theo ID và SHA‑256 với metadata COCO của từng ảnh. Kho có 124 ảnh CC BY 2.0 và 51 ảnh CC BY‑SA 2.0. Annotation COCO dùng CC BY 4.0. Trường `share_allowed=yes` của manifest QA đi kèm điều kiện ghi công, dẫn nguồn và tuân thủ điều khoản của từng giấy phép ảnh khi chia sẻ. [Điều khoản COCO](https://github.com/cocodataset/cocodataset.github.io/blob/master/dataset/termsofuse.htm) · [Metadata từng ảnh](outputs/m1_yolo/manifest_raw.csv)
 
 YOLOv8s dùng trọng số Ultralytics theo AGPL‑3.0 như ghi trong [cấu hình đã chạy](outputs/m1_yolo/protocol_snapshot.json). Đối chứng dùng checkpoint `openai` của CLIP ViT‑B/32 qua OpenCLIP. Giấy phép mã và trọng số công bố của OpenAI CLIP là MIT. [Giấy phép OpenAI CLIP](https://github.com/openai/CLIP/blob/main/LICENSE)
 
