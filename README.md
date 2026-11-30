@@ -82,7 +82,13 @@ Kết quả ví dụ: precision@2 của đối chứng là **1/2 (50%)** và c�
 
 ### Vấn đề và nghiên cứu
 
-[Nêu phạm vi, giả thuyết, ít nhất một tài liệu kỹ thuật đáng tin cậy đã đọc và lý do chọn phương pháp.]
+Nhóm tìm ảnh đường phố có ít nhất một người ở bên ngoài khoang xe và đứng sát một chiếc ô tô. Người chấm xem ảnh gốc theo `protocol.verification_rule` trong `submission.json`, ước lượng khoảng cách dưới 1 m từ các dấu hiệu nhìn thấy và loại trường hợp chỉ tình cờ trùng góc chiếu. Ảnh đơn giới hạn khả năng xác minh khoảng cách thực và thời gian người đó đứng cạnh xe.
+
+**Đối chứng.** CLIP ViT-B/32 xếp hạng toàn ảnh theo độ tương đồng với mô tả. Radford và cộng sự (ICML 2021) huấn luyện CLIP để ghép ảnh với văn bản, tạo cơ sở để dùng truy vấn bằng ngôn ngữ tự nhiên cho cách tìm này. [Bài báo CLIP](https://proceedings.mlr.press/v139/radford21a.html)
+
+**Phương pháp đề xuất.** YOLOv8s phát hiện người và ô tô. Ba luật hình học dựa trên vị trí và độ chồng lấn của hai khung bao, khoảng hở ngang và chênh lệch đáy khung giúp xếp hạng các cặp có dấu hiệu ở ngoài xe, đứng gần và cùng lớp chiều sâu. Đây là các dấu hiệu xấp xỉ trên ảnh 2D. Yuksekgonul và cộng sự (ICLR 2023) ghi nhận các mô hình ảnh–văn bản có thể gặp khó khăn với quan hệ giữa các đối tượng, nên nhóm kiểm tra trực tiếp quan hệ người–xe trong bước xếp hạng đề xuất. [Bài báo Bags-of-Words](https://arxiv.org/abs/2210.01936)
+
+**Giả thuyết.** YOLOv8s kết hợp luật hình học sẽ đạt precision@20 cao hơn CLIP toàn ảnh vì bước xếp hạng xét từng cặp người–xe. Hai cách dùng cùng kho 175 ảnh đã chốt. Nhóm kiểm thủ công 20 ảnh đầu mỗi cách theo cùng tiêu chí và ghi precision@20 dưới dạng số ảnh đúng trên 20. Ảnh xuất hiện trong cả hai danh sách dùng cùng kết quả xác minh.
 
 ### Dữ liệu và quyền sử dụng
 

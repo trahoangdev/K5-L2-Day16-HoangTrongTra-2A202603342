@@ -4,17 +4,17 @@
   "track": "B",
   "status": "draft",
   "protocol": {
-    "pool": "",
+    "pool": "COCO 2017 validation, 175 ảnh theo outputs/m1_yolo/pool_spec.json (seed chọn ảnh: 16)",
     "evaluation_unit": "image",
     "baseline": {
-      "name": "",
+      "name": "CLIP ViT-B/32 (openai), xếp hạng ảnh toàn khung theo độ tương đồng với mô tả",
       "seed": null
     },
     "proposed": {
-      "name": "",
-      "seed": null
+      "name": "YOLOv8s và ba luật hình học 2D cho cặp người–ô tô",
+      "seed": 16
     },
-    "split_rule": "",
+    "split_rule": "Chốt một kho 175 ảnh trước khi xếp hạng. Hai phương pháp dùng cùng danh sách sample_id và cùng K=20. Xác minh thủ công sau khi xếp hạng và dùng cùng nhãn cho mỗi sample_id xuất hiện ở cả hai danh sách.",
     "verification_rule": "Ảnh được tính là ĐÚNG (verified=true) khi thỏa đồng thời 3 điều kiện: (1) có ít nhất một người (person) và một ô tô (car) hiện diện rõ trong khung hình; (2) người ở hoàn toàn bên ngoài khoang xe (không tính người lái hoặc hành khách ngồi bên trong xe nhìn qua kính); (3) người đứng sát thân, cửa, đầu hoặc đuôi xe (khoảng cách thực tế ước lượng dưới 1 mét, như chuẩn bị mở cửa, đứng tựa hoặc kiểm tra xe), loại trừ người đi bộ ở xa trên vỉa hè/lòng đường chỉ vô tình trùng góc chiếu 2D.",
     "k": 20,
     "scenario": "Một người ở bên ngoài và đang đứng sát một chiếc ô tô trên đường phố."
