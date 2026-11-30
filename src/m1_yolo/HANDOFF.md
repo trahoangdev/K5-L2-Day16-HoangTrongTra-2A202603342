@@ -16,7 +16,15 @@ python -c "import torch; print(torch.__version__); print(torch.cuda.is_available
 
 Không cần cài riêng CUDA Toolkit để chạy wheel CUDA. Kiểm tra bằng `verify_gpu.py` để thực sự chạy tensor, convolution và torchvision NMS trên GPU.
 
+Đã kiểm tra trên RTX 3050 Laptop GPU 4 GB: Python 3.12.14, torch 2.9.1+cu128, torchvision 0.24.1+cu128, CUDA runtime 12.8. Matmul đối chiếu CPU, convolution và NMS trên CUDA đều đạt. Phiên bản đầy đủ ở `requirements-lock.txt`; có thể dùng tệp đó thay `requirements-cuda.txt` để cài đúng phiên bản đã chạy.
+
 ## T01 — Kho ảnh và ID dùng chung
+
+TV2/TV3 chỉ cần tải lại dữ liệu, không phải cài PyTorch của TV1. Có thể dùng môi trường hiện có với `requests`, `pillow`, `tzdata`, hoặc:
+
+```powershell
+uv run --python 3.12 --with requests --with pillow --with tzdata src/m1_yolo/prepare_data.py --count 175 --seed 16
+```
 
 ```powershell
 python src/m1_yolo/prepare_data.py --count 175 --seed 16
@@ -43,7 +51,7 @@ python src/m1_yolo/run_yolo.py --device 0
 YOLOv8s pretrained, `imgsz=640`, `conf=0.25`, `iou=0.7`, `batch=1`, FP32, lớp Ultralytics `0=person`, `2=car`.
 YOLO được huấn luyện trên COCO; PoC này đo tìm tình huống trên tập COCO, không chứng minh khả năng tổng quát hóa sang nguồn mới.
 
-`protocol_proposal.json` là **đề xuất để nhóm xem trước khi mở nhãn xác minh**, chưa tự nhận là rubric của TV3. Ba dấu hiệu 2D:
+`protocol_proposal.json` lưu tham số YOLO/hình học cố định cho lần chạy PoC. Phần `verification_rule` được đồng bộ nguyên văn từ T03 trong `submission.json` (commit nhóm `f01087e`, trước khi kiểm tra ảnh lưới). Ngưỡng hình học đã được ghi trước khi chạy và không chỉnh theo các ca nghi sai. Ba dấu hiệu 2D:
 
 1. Tâm box người ngoài box xe, và diện tích phần giao/diện tích người không quá 0.35.
 2. Khoảng cách ngang giữa box người và box xe / chiều rộng box xe không quá 0.25.
@@ -57,7 +65,10 @@ YOLO được huấn luyện trên COCO; PoC này đo tìm tình huống trên t
 - `outputs/m1_yolo/proposed.csv`: `method,rank,sample_id`, 20 dòng, rank 1–20. Không có `verified` do máy tự điền.
 - `outputs/m1_yolo/ranking_details.json`: điểm, cặp được chọn và từng luật để giải thích lỗi.
 - `outputs/m1_yolo/protocol_snapshot.json`: cấu hình dùng thực tế.
+- `outputs/m1_yolo/qa_notes.json`: ba ca nghi sai từ kiểm tra ảnh lưới để TV3 xem xét; không phải nhãn xác minh của con người.
 - `evidence/grid_proposed.jpg`: ảnh lưới 20 ảnh có box và ID; chỉ dùng cục bộ cho đến khi kiểm quyền chia sẻ. Khi chấm cần mở ảnh gốc để xem đủ độ phân giải.
+
+Rubric T03 yêu cầu người ngoài cabin, đứng sát thân/cửa/đầu/đuôi ô tô, khoảng cách thực tế ước lượng dưới một mét; loại người ở xa chỉ trùng góc chiếu. Khoảng cách này là ước lượng của người kiểm, không phải số mét đo được từ box. Tư thế quan sát được không chứng minh người đứng yên theo thời gian. Ba luật box không tự xác nhận tư thế; người ngồi/đi xe đạp có thể là ca sai cần TV3 kiểm độc lập.
 
 Người trong cabin, người gần xe theo hình chiếu nhưng xa trong thực tế, đối tượng nhỏ/bị che và poster/phản chiếu đều có thể gây lỗi. Không suy ra đứng yên, xe đỗ, chuyển động hay hành vi kéo dài từ ảnh đơn. TV3 dùng nhận xét độc lập, không dùng điểm hình học làm nhãn thật.
 
@@ -74,6 +85,8 @@ python src/m1_yolo/run_yolo.py --reuse-detections
 Lệnh cuối tính lại thứ hạng và dựng grid từ detections, kiểm hash ảnh và cấu hình trước khi dùng cache; không cần tải lại mô hình. Có thể demo inference GPU thật bằng `--device 0 --limit 1`; kết quả smoke nằm riêng, không ghi đè kết quả toàn kho.
 
 Chỉ báo hoàn tất bài nộp khi TV2 có baseline, TV3 chấm đủ và hoàn thiện manifest/selected.csv, TV4 cập nhật JSON/báo cáo. `check_handoff.py` tách kiểm tra TV1 khỏi các phụ thuộc chưa xong. Không tự tạo precision hay đổi status bài nộp thành completed.
+
+Lần chạy thực tế: 175 ảnh, GPU device 0; inference lần đầu 4.826 giây, lần chạy sau khi đồng bộ văn bản rubric T03 là 9.272 giây. Cả hai lần cho cùng Top-20, đủ 20 ứng viên qua cả 3 luật, không dùng hàng dự phòng. Đây là số qua luật tự động, **không phải 20 ảnh đúng đã xác minh**. Precision còn `null`. Chạy lại từ detections tạo cùng SHA256 của `proposed.csv` trong môi trường này: `6f6eb99a3ae7a6cd5c40a622900b858daaf01435c9920dc1f18ca1c3aac12cc8`.
 
 ## Nguồn đã đối chiếu
 

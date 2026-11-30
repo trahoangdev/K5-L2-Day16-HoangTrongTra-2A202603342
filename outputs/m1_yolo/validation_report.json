@@ -1,0 +1,17 @@
+{
+  "tv1_checks_passed": [
+    "Pool: 175 unique sample IDs matching frozen spec",
+    "All original image SHA256 values match; no exact byte duplicates",
+    "Detection coverage, coordinate bounds, class IDs and confidence values valid",
+    "Top-20: exact rank sequence and independently recomputed geometry order match",
+    "Proposed contact sheet exists; original images retained for full-resolution review"
+  ],
+  "team_dependencies_pending": [
+    "TV3: complete final 16-column data_manifest.csv and audit attribution/sharing and scene groups",
+    "TV2/TV3: baseline outputs, manual verification and final selected.csv are missing",
+    "TV4: finish report, measured results, failure examples and member contributions",
+    "Media sharing: originals and contact sheet stay local until QA clears attribution/sharing; share code/metadata and downloader instead"
+  ],
+  "submission_complete": false,
+  "note": "No precision has been invented or inferred from detector/geometry scores."
+}

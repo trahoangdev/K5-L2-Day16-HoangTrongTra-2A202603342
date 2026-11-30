@@ -1,0 +1,17 @@
+{
+  "python": "3.12.14",
+  "torch": "2.9.1+cu128",
+  "torchvision": "0.24.1+cu128",
+  "cuda_available": true,
+  "cuda_runtime": "12.8",
+  "cudnn": 91002,
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "compute_capability": [
+    8,
+    6
+  ],
+  "vram_gib": 4.0,
+  "matmul_matches_cpu": true,
+  "convolution_cuda": true,
+  "torchvision_nms_cuda": true
+}

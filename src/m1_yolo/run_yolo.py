@@ -11,6 +11,7 @@ import hashlib
 import importlib.metadata
 import json
 import math
+import os
 import platform
 import time
 from datetime import datetime, timezone
@@ -61,7 +62,7 @@ def render_grid(top: list[dict], output: Path, k: int) -> None:
     except OSError:
         font = ImageFont.load_default(size=18)
         title_font = ImageFont.load_default(size=24)
-    draw.text((12, 8), f"YOLOv8s + geometry | Top {k} | UNVERIFIED - protocol proposal", fill="black", font=title_font)
+    draw.text((12, 8), f"YOLOv8s + geometry | Top {k} | UNVERIFIED candidates", fill="black", font=title_font)
     draw.text((12, 36), "Local review copy. Person=green, car=orange. Inspect original images for human verification.", fill="black", font=font)
     for index, item in enumerate(top):
         x = index % columns * tile_w
@@ -117,7 +118,9 @@ def main() -> None:
             raise ValueError("Detection cache IDs do not match the manifest")
     else:
         import torch
-        from ultralytics import YOLO
+        os.environ["YOLO_CONFIG_DIR"] = str(SRC / ".cache/ultralytics")
+        from ultralytics import YOLO, settings
+        settings.update({"sync": False})
 
         torch.manual_seed(config["seed"])
         device = "0" if args.device == "auto" and torch.cuda.is_available() else args.device
@@ -127,11 +130,29 @@ def main() -> None:
             raise RuntimeError("CUDA was requested but is unavailable; use the GPU venv")
         weights = SRC / ".cache" / config["model"]
         weights.parent.mkdir(parents=True, exist_ok=True)
+        if not weights.exists():
+            import requests
+            part = weights.with_suffix(weights.suffix + ".part")
+            with requests.get(config["weights_url"], stream=True, timeout=(15, 90)) as response:
+                response.raise_for_status()
+                with part.open("wb") as stream:
+                    for chunk in response.iter_content(1024 * 1024):
+                        stream.write(chunk)
+            if sha256(part) != config["weights_sha256"]:
+                raise ValueError("Downloaded model weight SHA256 differs from frozen configuration")
+            part.replace(weights)
+        if sha256(weights) != config["weights_sha256"]:
+            raise ValueError("Model weight SHA256 differs from frozen configuration")
         model = YOLO(str(weights))
         print(f"Inference: {len(rows)} images, device={device}, model={config['model']}", flush=True)
         inference_started = time.perf_counter()
         image_results = []
-        predictions = model.predict(source=[r["image_path"] for r in rows],
+        # A Python list is treated by Ultralytics as ONE in-memory batch,
+        # ignoring batch=1. A text source manifest uses the file loader and
+        # actually limits GPU memory to the configured batch size.
+        sources = SRC / ".cache" / ("sources_smoke.txt" if args.limit is not None else "sources.txt")
+        sources.write_text("\n".join(r["image_path"] for r in rows) + "\n", encoding="utf-8")
+        predictions = model.predict(source=str(sources),
                                     stream=True, device=device, verbose=False,
                                     save=False, **config["inference"])
         for row, result in zip(rows, predictions, strict=True):

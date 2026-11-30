@@ -1,0 +1,30 @@
+{
+  "status": "candidate_failure_cases_for_TV3_review",
+  "source": "Visual inspection of generated contact sheet for output QA, not completed human ground-truth verification",
+  "verified_values_assigned": false,
+  "method_changed_after_inspection": false,
+  "protocol_alignment": "Human verification text was copied from the group's pre-existing T03 commit f01087e; geometry thresholds and ranking were not changed. Both GPU runs produced the identical Top-20 sample IDs and ranks.",
+  "cases": [
+    {
+      "sample_id": "coco-val2017-000000171382",
+      "rank": 2,
+      "review_reason": "Foreground skateboarder and cars behind them can satisfy box geometry without satisfying the intended standing-beside-car scenario. Inspect posture and apparent depth in the original image."
+    },
+    {
+      "sample_id": "coco-val2017-000000398742",
+      "rank": 4,
+      "review_reason": "Large foreground sports participant and a very small background car: normalized 2D gap/foot rules can confuse perspective with physical proximity."
+    },
+    {
+      "sample_id": "coco-val2017-000000281759",
+      "rank": 12,
+      "review_reason": "Foreground people with umbrellas and a small background vehicle: check whether the chosen person is actually near the car in the same apparent depth."
+    }
+  ],
+  "limitations": [
+    "A full-height foreground person makes the normalized foot-bottom tolerance permissive for distant background cars.",
+    "The detector/box rules cannot establish standing posture, real-world distance or cabin membership.",
+    "Inspect full-resolution originals, use one agreed verification rule, and reuse one human verdict per sample_id across methods.",
+    "Do not tune geometry or replace selected samples using these evaluation observations. Investigate changes on a separate development pool or as a clearly separated future experiment."
+  ]
+}

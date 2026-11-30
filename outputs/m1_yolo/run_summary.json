@@ -1,0 +1,19 @@
+{
+  "protocol_status": "frozen",
+  "count": 175,
+  "k": 20,
+  "device": "0",
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "all_rules_pass_pool": 20,
+  "all_rules_pass_topk": 20,
+  "fallback_topk": [],
+  "no_pair_count": 91,
+  "grid": "evidence/grid_proposed.jpg",
+  "local_media_only": true,
+  "human_verified_count": 0,
+  "precision_at_k": null,
+  "inference_seconds": 9.27162880008109,
+  "this_command_seconds": 0.1747722999425605,
+  "pool_fingerprint": "4c0c2b09e370be43aa2c15e364f10e15dca81356b9e816ea3f1328886042c4f3",
+  "protocol_sha256": "0fa627b9c3a851ad75f0f3cb9c7300ee0b5f42413f7fa69140ad8b1f69316f00"
+}

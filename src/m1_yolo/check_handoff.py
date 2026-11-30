@@ -63,6 +63,8 @@ def main():
 
     submission = json.loads((ROOT / "submission.json").read_text(encoding="utf-8"))
     assert submission["schema"] == "day16-codex-v1" and submission["track"] == "B"
+    if not submission.get("group_id", "").strip():
+        pending.append("TV4/group: fill the group_id before submission")
     protocol = submission["protocol"]
     if protocol.get("k") != config["k"] or protocol.get("evaluation_unit") != "image" or not protocol.get("verification_rule"):
         pending.append("TV4: finalize submission.json using reviewed protocol, image unit and K=20")

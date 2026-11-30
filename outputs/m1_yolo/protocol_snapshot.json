@@ -1,0 +1,46 @@
+{
+  "status": "frozen",
+  "scenario": "Một người ở bên ngoài và đang đứng sát một chiếc ô tô trên đường phố.",
+  "evaluation_unit": "image",
+  "k": 20,
+  "seed": 16,
+  "model": "yolov8s.pt",
+  "weights_url": "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8s.pt",
+  "weights_sha256": "1f47a78bf100391c2a140b7ac73a1caae18c32779be7d310658112f7ac9aa78a",
+  "model_license": "AGPL-3.0; https://github.com/ultralytics/ultralytics/blob/main/LICENSE",
+  "inference": {
+    "imgsz": 640,
+    "conf": 0.25,
+    "iou": 0.7,
+    "max_det": 300,
+    "classes": [
+      0,
+      2
+    ],
+    "half": false,
+    "batch": 1
+  },
+  "geometry": {
+    "max_person_car_overlap": 0.35,
+    "max_horizontal_gap_car_width": 0.25,
+    "max_foot_delta_pair_height": 0.35
+  },
+  "rules": {
+    "outside_proxy": "Person center is outside car box AND intersection area/person box area <= 0.35.",
+    "near_proxy": "Horizontal gap between boxes / car box width <= 0.25.",
+    "ground_proxy": "Absolute difference of box bottoms / max(person height, car height) <= 0.35."
+  },
+  "ranking": "For every image, choose the pair with most rules passed, then largest quality score, then confidence. Rank images by rules passed then quality then sample_id. Include zero-pair images at the end if needed for K; report all fallback rows explicitly.",
+  "quality": "0.4 * (1 - min(horizontal_gap_ratio,1)) + 0.4 * (1 - min(foot_delta_ratio,1)) + 0.2 * sqrt(person_conf * car_conf)",
+  "limitations": [
+    "These 2D box rules approximate proximity and exterior position; they cannot prove physical distance, standing posture or cabin membership. Human verification must inspect posture independently.",
+    "Do not derive ground truth from these same geometry thresholds.",
+    "COCO car/bus/truck metadata constructs a vehicle-enriched pool; this is not an unrestricted street-video search and some images may not be street photos.",
+    "Distinct COCO IDs do not establish independent scenes; group_id remains unknown pending QA.",
+    "Freeze any changes before inspecting verified target labels. Hybrid must remain a separately reported optional method; do not choose it post hoc because it scores better on this evaluation pool.",
+    "The group rubric uses an estimated distance under one meter. This is a human visual estimate; 2D boxes do not provide metric distance."
+  ],
+  "verification_rule": "Ảnh được tính là ĐÚNG (verified=true) khi thỏa đồng thời 3 điều kiện: (1) có ít nhất một người (person) và một ô tô (car) hiện diện rõ trong khung hình; (2) người ở hoàn toàn bên ngoài khoang xe (không tính người lái hoặc hành khách ngồi bên trong xe nhìn qua kính); (3) người đứng sát thân, cửa, đầu hoặc đuôi xe (khoảng cách thực tế ước lượng dưới 1 mét, như chuẩn bị mở cửa, đứng tựa hoặc kiểm tra xe), loại trừ người đi bộ ở xa trên vỉa hè/lòng đường chỉ vô tình trùng góc chiếu 2D.",
+  "human_rule_source": "submission.json; T03 committed at f01087ef49cd8a317cf50b96eacb220aae32dd36 before candidate inspection",
+  "geometry_fixed_before_candidate_inspection": true
+}
