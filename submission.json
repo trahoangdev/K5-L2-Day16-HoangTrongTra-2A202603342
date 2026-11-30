@@ -5,7 +5,7 @@
   "status": "draft",
   "protocol": {
     "pool": "",
-    "evaluation_unit": "image_or_clip",
+    "evaluation_unit": "image",
     "baseline": {
       "name": "",
       "seed": null
@@ -15,8 +15,8 @@
       "seed": null
     },
     "split_rule": "",
-    "verification_rule": "",
-    "k": null,
-    "scenario": ""
+    "verification_rule": "Ảnh được tính là ĐÚNG (verified=true) khi thỏa đồng thời 3 điều kiện: (1) có ít nhất một người (person) và một ô tô (car) hiện diện rõ trong khung hình; (2) người ở hoàn toàn bên ngoài khoang xe (không tính người lái hoặc hành khách ngồi bên trong xe nhìn qua kính); (3) người đứng sát thân, cửa, đầu hoặc đuôi xe (khoảng cách thực tế ước lượng dưới 1 mét, như chuẩn bị mở cửa, đứng tựa hoặc kiểm tra xe), loại trừ người đi bộ ở xa trên vỉa hè/lòng đường chỉ vô tình trùng góc chiếu 2D.",
+    "k": 20,
+    "scenario": "Một người ở bên ngoài và đang đứng sát một chiếc ô tô trên đường phố."
   }
 }
